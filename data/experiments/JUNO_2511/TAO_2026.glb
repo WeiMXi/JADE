@@ -1,0 +1,73 @@
+%!GLoBES
+$version="3.0.0"
+
+/* TAO 2026 FV800 reactor-on configuration.
+ * Reactor information: TS_C1, 4.14 GWth, 43.2 m baseline.
+ * The exposure is overridden by the analysis with the measured DAQ time.
+ */
+
+$emin = 0.0015
+$emax = 0.015
+$bins = 500
+$profiletype = 3
+$densitytab = {1.0}
+$lengthtab = {0.0432}
+$target_mass = 0.0028
+$filter_state = 0
+$filter_value = 1000000
+
+nuflux(#U235_CC) <
+    @flux_file = "experiments/JUNO_2405/flux/Pure_U235_SM.dat"
+    @time = 0.085759825
+    @power = 4.59
+    @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
+>
+nuflux(#U238_CC) <
+    @flux_file = "experiments/JUNO_2405/flux/Pure_U238_SM.dat"
+    @time = 0.085759825
+    @power = 4.59
+    @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
+>
+nuflux(#Pu239_CC) <
+    @flux_file = "experiments/JUNO_2405/flux/Pure_Pu239_SM.dat"
+    @time = 0.085759825
+    @power = 4.59
+    @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
+>
+nuflux(#Pu241_CC) <
+    @flux_file = "experiments/JUNO_2405/flux/Pure_Pu241_SM.dat"
+    @time = 0.085759825
+    @power = 4.59
+    @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
+>
+
+cross(#IBD) <
+    @cross_file = "experiments/JUNO_2405/Xsection/IBDNew.dat"
+>
+energy(#NoSmear) <
+    @type = 1
+    @sigma_function = #inverse_beta
+    @sigma_e = {0.001,0,0}
+>
+
+channel(#U235_channel) <
+    @channel = #U235_CC : - : e : e : #IBD : #NoSmear
+>
+channel(#U238_channel) <
+    @channel = #U238_CC : - : e : e : #IBD : #NoSmear
+>
+channel(#Pu239_channel) <
+    @channel = #Pu239_CC : - : e : e : #IBD : #NoSmear
+>
+channel(#Pu241_channel) <
+    @channel = #Pu241_CC : - : e : e : #IBD : #NoSmear
+>
+
+rule(#TAO_2026_signal) <
+    @signal = 0.58@#U235_channel : 0.07@#U238_channel : 0.30@#Pu239_channel : 0.05@#Pu241_channel
+    @background = 0.0@#U235_channel
+    @sys_off_function = "chiNoSysSpectrum"
+    @sys_off_errors = {}
+    @sys_on_function = "chiZero"
+    @sys_on_errors = {}
+>

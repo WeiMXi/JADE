@@ -1,0 +1,126 @@
+%!GLoBES
+
+$version="3.0.0"
+
+/* JUNO 207.2-day configuration with analysis binning. */
+
+/* ####### Reactor isotope fluxes ####### */
+
+nuflux(#Pu239_CC)<
+        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_Pu239_SM.dat"
+        @time      = 207.2 / 365
+        @power     = 21.0         /* GWth */ 
+        @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
+>
+
+nuflux(#Pu241_CC)<
+        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+        @time      = 207.2 / 365
+        @power     = 21.0         /* GWth */
+        @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
+>
+
+nuflux(#U235_CC)<
+        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_U235_SM.dat"
+        @time      = 207.2 / 365
+        @power     = 21.0         /* GWth */
+        @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
+>
+
+nuflux(#U238_CC)<
+        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_U238_SM.dat"
+        @time      = 207.2 / 365
+        @power     = 21.0         /* GWth */
+        @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
+>
+
+/* ######## Baseline setting ######## */
+
+$profiletype = 3
+$densitytab  = { 2.55 }
+$lengthtab   = { 52.5 } /* km */
+
+
+/* ####### Detector settings ####### */
+
+$target_mass = 20.0  /* ktons (fiducial mass) */
+
+
+/* ####### Energy window ####### */
+
+include "experiments/JUNO@2026/JUNE/binsize.inc"
+
+
+/* ######## Technical information ######## */
+
+$filter_state = 0
+$filter_value = 0.03
+
+
+/* ####### Energy resolution ####### */
+
+energy(#ERES1)<
+        @type = 1
+        @sigma_function = #standard
+        @sigma_e = {0.001,0,0}
+>
+
+energy(#ERES2)<
+        @type = 1
+        @sigma_function = #standard
+        @sigma_e = {0.001,0,0}
+>
+
+energy(#ERES3)<
+        @type = 1
+        @sigma_function = #standard
+        @sigma_e = {0.001,0,0}
+>
+
+energy(#ERES4)<
+        @type = 1
+        @sigma_function = #standard
+        @sigma_e = {0.001,0,0}
+>
+
+/* ####### Cross sections ####### */
+
+cross(#Reactor_CC)<
+        @cross_file = "experiments/JUNO@2026/JUNE/Xsection/IBDNew.dat"
+>
+
+/* ####### Channel definitions ####### */
+
+channel(#Pu239)<
+        @channel	=	#Pu239_CC:	-	:	e	:	e	:	#Reactor_CC	:	#ERES1
+>
+
+channel(#Pu241)<
+        @channel	=	#Pu241_CC:	-	:	e	:	e	:	#Reactor_CC	:	#ERES2
+>
+
+channel(#U235)<
+        @channel	=	#U235_CC:	-	:	e	:	e	:	#Reactor_CC	:	#ERES3
+>
+
+channel(#U238)<
+        @channel	=	#U238_CC:	-	:	e	:	e	:	#Reactor_CC	:	#ERES4
+>
+
+/* ####### Setting the rules ####### */
+
+rule(#NU_E_Disappearance)<
+        @signal		=	0.30@#Pu239      :       0.05@#Pu241      :       0.58@#U235      :       0.07@#U238
+
+        @background	=	0.0@#U235   /* JUNO backgrounds enter the fit from the ROOT templates. */
+
+        @sys_off_function	=	"chiNoSysSpectrum"
+        @sys_off_errors		=	{}
+
+        @sys_on_function	=	"chiJUNO_CNP_WithBkg"
+        @sys_on_errors		=	{0.01*sqrt((0.5^2 + 0.2^2 + 1.2^2 + 0.1^2 + 0.6^2 + 0.3^2 + 0.2^2 + 1.6^2 + 1^2)), 0.49/1.23, 0.09/0.88, 0.10/0.18, 0.070/0.239, 1.44/4.28, 0.005}
+
+        @data_flag = 1
+        include "experiments/JUNO@2026/JUNE/observed_data.inc"
+>
+

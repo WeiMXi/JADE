@@ -1,0 +1,41 @@
+# Fully offline dependencies. A single GSL provider feeds every target, including GLoBES.
+foreach(required IN ITEMS vendor/globes/source/glb_rate_engine.c
+        vendor/gsl/CMakeLists.txt vendor/json/include/nlohmann/json.hpp)
+    if(NOT EXISTS "${PROJECT_SOURCE_DIR}/${required}")
+        message(FATAL_ERROR "Incomplete DDScan package: missing ${required}. Restore the vendored sources; no download fallback is available.")
+    endif()
+endforeach()
+set(DDSCAN_GSL_PROVIDER "BUNDLED" CACHE STRING "GSL provider: SYSTEM or BUNDLED")
+set_property(CACHE DDSCAN_GSL_PROVIDER PROPERTY STRINGS SYSTEM BUNDLED)
+if(DDSCAN_GSL_PROVIDER STREQUAL "SYSTEM")
+    find_package(GSL 2.7 REQUIRED)
+elseif(DDSCAN_GSL_PROVIDER STREQUAL "BUNDLED")
+    set(NO_AMPL_BINDINGS 1)
+    set(GSL_DISABLE_TESTS ON)
+    add_subdirectory(vendor/gsl EXCLUDE_FROM_ALL)
+    add_library(GSL::gsl ALIAS gsl)
+    add_library(GSL::gslcblas ALIAS gslcblas)
+else()
+    message(FATAL_ERROR "DDSCAN_GSL_PROVIDER must be SYSTEM or BUNDLED")
+endif()
+find_package(ROOT 6.30 REQUIRED COMPONENTS Core Matrix Hist RIO MathCore Minuit2)
+find_package(MPI REQUIRED COMPONENTS CXX)
+add_library(ddscan_json INTERFACE)
+target_include_directories(ddscan_json SYSTEM INTERFACE "${PROJECT_SOURCE_DIR}/vendor/json/include")
+
+# Build the exact copied GLoBES sources without upstream's independent GSL search,
+# optional Perl/tools/examples or installation rules.
+set(globes_dir "${PROJECT_SOURCE_DIR}/vendor/globes")
+file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/globes")
+configure_file("${globes_dir}/config.h.cmake" "${PROJECT_BINARY_DIR}/globes/config.h" @ONLY)
+add_library(globeslib STATIC
+    "${globes_dir}/lib/obstack.c" "${globes_dir}/lib/exitfail.c")
+foreach(unit IN ITEMS minimize error path multiex version rate_engine min_sup fluxes smear
+        probability profile sys wrapper glb prior compat lexer parser)
+    target_sources(globeslib PRIVATE "${globes_dir}/source/glb_${unit}.c")
+endforeach()
+set_target_properties(globeslib PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED YES)
+target_compile_definitions(globeslib PRIVATE HAVE_CONFIG_H=1 GLB_MODULE_DIR="")
+target_include_directories(globeslib SYSTEM PUBLIC "${globes_dir}" "${globes_dir}/source")
+target_include_directories(globeslib PRIVATE "${globes_dir}/lib" "${PROJECT_BINARY_DIR}/globes")
+target_link_libraries(globeslib PUBLIC GSL::gsl GSL::gslcblas m)

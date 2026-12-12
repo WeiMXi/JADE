@@ -1,0 +1,118 @@
+%!GLoBES
+
+/*********************************************************************************
+* 
+* Configuration adapted by Hyy and Star.
+*
+**********************************************************************************/
+
+ $version="3.2.18.0"
+
+/* ####### Reactor flux ####### */
+
+nuflux(#PureU235)<
+	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_U235_SM.dat"
+	@time      = 207.2 / 365	/* days to years */
+    @power     = 16.0	/* GWth */
+        @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
+>
+
+nuflux(#PureU238)<
+	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_U238_SM.dat"
+	@time      = 207.2 / 365	/* days to years */
+    @power     = 16.0	/* GWth */
+        @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
+>
+
+nuflux(#PurePu239)<
+	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu239_SM.dat"
+	@time      = 207.2 / 365	/* days to years */
+    @power     = 16.0	/* GWth */
+        @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
+>
+
+nuflux(#PurePu241)<
+	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+	@time      = 207.2 / 365	/* days to years */
+    @power     = 16.0	/* GWth */
+        @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
+
+>
+nuflux(#Background0)<
+	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+	@time = 1958.0		/* days */
+	@power = 17.4 	/* GW thermal */
+	@norm = 0/*Only use for background*/
+>
+
+/* ####### Detector settings ####### */
+
+$target_mass = 	        20.0  /* tons (fiducial mass) */
+
+/* ####### Energy window ####### */
+
+include "experiments/JUNO@2026/JUNE/binsize.inc"
+
+/* ######## Baseline setting ######## */
+
+$profiletype = 		3
+$densitytab = 		{2.55}
+$lengthtab = 		{215} /* km */
+
+/* ######## Technical information ######## */
+
+$filter_state = 0
+$filter_value = 0.03
+
+/* ####### Energy resolution ####### */
+
+energy(#ERES)<
+        @type = 1
+        @sigma_function = #inverse_beta
+        @sigma_e = {0.09,0,0} //sigma = 0.09 sqrt(E)
+>
+
+/* ####### Cross sections ####### */
+
+cross(#Reactor_CC)<
+	@cross_file = "experiments/JUNO@2026/JUNE/Xsection/IBDNew.dat"
+>
+
+/* ####### Channel definitions ####### */
+
+channel(#U235_CC)<
+	@channel = 	#PureU235:	-:	e:	e:	#Reactor_CC:    #ERES
+>
+
+channel(#U238_CC)<
+	@channel = 	#PureU238:	-:	e:	e:	#Reactor_CC:    #ERES
+>
+
+channel(#Pu239_CC)<
+	@channel = 	#PurePu239:	-:	e:	e:	#Reactor_CC:    #ERES
+>
+
+channel(#Pu241_CC)<
+	@channel = 	#PurePu241:	-:e:	e:	#Reactor_CC:    #ERES
+>
+
+
+
+//Background
+
+channel(#BG)<
+	@channel = 	#Background0:	-:	NOSC_e:	e:	#Reactor_CC:    #ERES
+	// @post_smearing_background = copy(%BG)
+>
+
+
+/* ####### Setting the rules ####### */
+rule(#total)<
+        @signal     = 0.564@#U235_CC : 0.076@#U238_CC : 0.304@#Pu239_CC : 0.056@#Pu241_CC	
+        @background = 0.0@#BG   /* Background is given in the channel definition */
+        @sys_off_function = "chiNoSysSpectrum"
+        @sys_off_errors   = {}
+        @sys_on_function  = "chiZero"
+        @sys_on_errors    = {}
+>
+/**********************END*******************************/
