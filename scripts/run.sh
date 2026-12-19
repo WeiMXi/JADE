@@ -50,8 +50,14 @@ case ${1:-} in
     release_id=$(while IFS= read -r file; do
         sha256sum -- "$file" || exit 1
     done < FILES | sha256sum)
-    [[ ${release_id:0:32} == "1213707f5965fdbdcbd0bad91ba0cf82" ]] || { echo "Release inputs differ" >&2; exit 1; }
-    echo "Release inputs verified"
+    [[ ${release_id:0:32} == "808bef692b0204eaf218455ea70816c9" ]] || { echo "Release inputs differ" >&2; exit 1; }
+    if [[ -f ./inputs/leakage.root ]]; then
+        leakage_sha=$(sha256sum -- ./inputs/leakage.root)
+        [[ ${leakage_sha%% *} == "29982c4d88e838e541247992013ecf974bac5d578bb416d60290afb27ad62afe" ]] || { echo "External inputs/leakage.root differs" >&2; exit 1; }
+        echo "Release inputs verified (including inputs/leakage.root)"
+    else
+        echo "Bundled release inputs verified (inputs/leakage.root not present; download separately before running fits)"
+    fi
     ;;
   check-dd)
     export DDSCAN_DATA_DIR="$data"

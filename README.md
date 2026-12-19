@@ -1,6 +1,6 @@
 # JADE — DDScan (Dark Dimension Scan)
 
-**JADE** (*JUNO Analysis of Dark-dimensions & Exotics*) code repository. Provides JUNO+TAO vacuum Dark Dimension (DD) oscillation scans, a 207.2-day standard-oscillation solar grid, and JUNO/TAO spectrum export. DDScan probes a 5D dark dimension with Kaluza–Klein (KK) sterile neutrino modes over the extra-dimension radius *R* and lightest-tower mass parameter *μ* (*μ*₁*R* in NO, *μ*₃*R* in IO). Runtime inputs are bundled in `data/`; see [DATA.md](DATA.md) for sources and formats.
+**JADE** (*JUNO Analysis of Dark-dimensions & Exotics*) code repository. Provides JUNO+TAO vacuum Dark Dimension (DD) oscillation scans, a 207.2-day standard-oscillation solar grid, and JUNO/TAO spectrum export. DDScan probes a 5D dark dimension with Kaluza–Klein (KK) sterile neutrino modes over the extra-dimension radius *R* and lightest-tower mass parameter *μ* (*μ*₁*R* in NO, *μ*₃*R* in IO). Most runtime inputs are bundled in `data/`; the ~66 MiB TAO leakage response file `data/inputs/leakage.root` is hosted separately at [TAOEnergyLeakage v1.0.0](https://github.com/WeiMXi/TAOEnergyLeakage/releases/download/v1.0.0/leakage.root) and downloaded automatically during `cmake --build` (see [DATA.md](DATA.md) for sources, SHA-256, and formats).
 
 ## Build and check
 
@@ -12,6 +12,8 @@ cmake --build build --parallel 8
 bash scripts/run.sh verify
 bash scripts/run.sh check-dd
 ```
+
+By default, `cmake --build` downloads `data/inputs/leakage.root` from the release URL if it is missing and verifies its SHA-256. For offline builds, place the file at `data/inputs/leakage.root` beforehand or pass `-DDDSCAN_FETCH_LEAKAGE=OFF` (use `-DDDSCAN_LEAKAGE_URL=...` to override the URL).
 
 For a short end-to-end test, run a four-point solar grid in a fresh directory:
 

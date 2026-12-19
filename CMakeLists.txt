@@ -27,6 +27,28 @@ include(cmake/Dependencies.cmake)
 
 option(DDSCAN_ENABLE_SANITIZERS "Enable address and undefined behavior sanitizers" OFF)
 option(DDSCAN_BUILD_STANDARDOSC "Build the independent native standard-oscillation scanner" ON)
+option(DDSCAN_FETCH_LEAKAGE "Download data/inputs/leakage.root during build if missing" ON)
+set(DDSCAN_LEAKAGE_URL
+    "https://github.com/WeiMXi/TAOEnergyLeakage/releases/download/v1.0.0/leakage.root"
+    CACHE STRING "Download URL for data/inputs/leakage.root")
+set(DDSCAN_LEAKAGE_SHA256
+    "29982c4d88e838e541247992013ecf974bac5d578bb416d60290afb27ad62afe"
+    CACHE STRING "Expected SHA-256 digest of data/inputs/leakage.root")
+
+if(DDSCAN_FETCH_LEAKAGE)
+    set(_ddscan_fetch_all ALL)
+else()
+    set(_ddscan_fetch_all "")
+endif()
+add_custom_target(fetch_leakage_data ${_ddscan_fetch_all}
+    COMMAND "${CMAKE_COMMAND}"
+        "-DURL=${DDSCAN_LEAKAGE_URL}"
+        "-DDEST=${PROJECT_SOURCE_DIR}/data/inputs/leakage.root"
+        "-DEXPECTED_SHA256=${DDSCAN_LEAKAGE_SHA256}"
+        -P "${PROJECT_SOURCE_DIR}/cmake/FetchLeakage.cmake"
+    COMMENT "Checking data/inputs/leakage.root"
+    VERBATIM
+)
 
 add_library(ddscan_options INTERFACE)
 target_compile_options(ddscan_options INTERFACE $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,IntelLLVM>:-Wall;-Wextra;-Wpedantic>)

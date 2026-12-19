@@ -10,7 +10,6 @@
 ./flux/U235.dat
 ./flux/U238.dat
 ./inputs/detector.json
-./inputs/leakage.root
 ./inputs/nonlinearity.root
 ./inputs/observation.root
 ./matched/dyb_prompt_operator.dat

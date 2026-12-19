@@ -5,7 +5,6 @@ __pycache__/
 *.root
 !/data/inputs/observation.root
 !/data/inputs/nonlinearity.root
-!/data/inputs/leakage.root
 !/data/matched/geo_templates.root
 *.log
 
