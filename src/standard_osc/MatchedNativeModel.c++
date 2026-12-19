@@ -2,7 +2,7 @@
 #include "DataPaths.h++"
 #include "DayaBayConstraint.h++"
 #include "SolverNumerics.h++"
-#include "../nonlinearity/nonlinearity.cxx"
+#include "../nonlinearity/nonlinearity.h++"
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>

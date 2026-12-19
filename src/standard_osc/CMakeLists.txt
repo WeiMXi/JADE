@@ -24,8 +24,9 @@ endif()
 # The matched model takes all calibration and data paths at runtime.
 add_library(standardosc_matched_model STATIC MatchedNativeModel.c++)
 target_compile_features(standardosc_matched_model PUBLIC cxx_std_23)
-target_link_libraries(standardosc_matched_model PUBLIC ROOT::Core ROOT::RIO ROOT::Hist ROOT::Matrix ROOT::MathCore ROOT::Minuit2)
-file(CONFIGURE OUTPUT MatchedBuildIdentity.h CONTENT [=[
+target_link_libraries(standardosc_matched_model PUBLIC ddscan_options
+    ROOT::Core ROOT::RIO ROOT::Hist ROOT::Matrix ROOT::MathCore ROOT::Minuit2)
+file(CONFIGURE OUTPUT MatchedBuildIdentity.h++ CONTENT [=[
 #pragma once
 inline constexpr auto matched_build_identity = R"ID(compiler=@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@
 cmake_build_type=@CMAKE_BUILD_TYPE@
@@ -35,8 +36,8 @@ cmake_mpi_standard=@MPI_CXX_VERSION@
 ]=] @ONLY)
 target_include_directories(standardosc_matched_model PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(standardosc_matched_model PUBLIC STDOSC_ROOT_LIBDIR="${STDOSC_ROOT_LIBDIR}")
-set(_matched_targets standardosc_matched_model)
-set(_matched_backends)
+
+set(_rpath_targets)
 foreach(_mode ScanMPI Replay)
     set(_launcher StandardOscMatched${_mode})
     set(_backend ${_launcher}Backend)
@@ -47,30 +48,30 @@ foreach(_mode ScanMPI Replay)
     endif()
     set_target_properties(${_backend} PROPERTIES OUTPUT_NAME ${_launcher}.native)
     add_executable(${_launcher} native_runtime.c++)
+    target_link_libraries(${_launcher} PRIVATE ddscan_options)
     target_compile_definitions(${_launcher} PRIVATE STDOSC_ROOT_LIBDIR="${STDOSC_ROOT_LIBDIR}"
         STDOSC_ROOT_PREFIX="${STDOSC_ROOT_PREFIX}" STDOSC_COMPILER_LIB="${STDOSC_COMPILER_LIB}"
         STDOSC_BACKEND_NAME="${_launcher}.native")
     add_dependencies(${_launcher} ${_backend})
     install(TARGETS ${_launcher} ${_backend} RUNTIME DESTINATION bin)
-    list(APPEND _matched_targets ${_launcher} ${_backend})
-    list(APPEND _matched_backends ${_backend})
+    list(APPEND _rpath_targets ${_backend})
 endforeach()
+
+# Diagnostic spectra dump for the matched StandardOsc model.
+add_executable(StandardOscSpectrumDump SpectrumDump.c++)
+target_link_libraries(StandardOscSpectrumDump PRIVATE standardosc_matched_model)
+install(TARGETS StandardOscSpectrumDump RUNTIME DESTINATION bin)
+list(APPEND _rpath_targets StandardOscSpectrumDump)
 
 # Only source-only unit checks; no external datasets or unavailable sources.
 if(BUILD_TESTING)
     add_executable(StandardOscSolverNumericsTest solver_numerics_test.c++)
-    list(APPEND _matched_targets StandardOscSolverNumericsTest)
+    target_link_libraries(StandardOscSolverNumericsTest PRIVATE ddscan_options)
     add_test(NAME StandardOscSolverNumerics COMMAND StandardOscSolverNumericsTest)
 endif()
-foreach(_target IN LISTS _matched_targets)
-    target_compile_options(${_target} PRIVATE $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,IntelLLVM>:-Wall;-Wextra;-Wpedantic>)
-    if(DDSCAN_ENABLE_SANITIZERS)
-        target_compile_options(${_target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(${_target} PRIVATE -fsanitize=address,undefined)
-    endif()
-endforeach()
+
 # Target-local DT_RPATH isolates ROOT without altering any DD target.
-foreach(_target IN LISTS _matched_backends)
+foreach(_target IN LISTS _rpath_targets)
     if(UNIX AND NOT APPLE)
         target_link_options(${_target} PRIVATE "LINKER:--disable-new-dtags")
         set_target_properties(${_target} PROPERTIES BUILD_RPATH "${STDOSC_ROOT_LIBDIR}" INSTALL_RPATH "${STDOSC_ROOT_LIBDIR}")

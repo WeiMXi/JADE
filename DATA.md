@@ -10,8 +10,9 @@ Run `bash scripts/run.sh verify` to check the bundled inputs.
 | `inputs/nonlinearity.root` | The JUNO response uses the GEPRiS model described in [R. C. Mandujano’s UC Irvine dissertation](https://escholarship.org/uc/item/2ds6971z), with a project approximation to its covariance. For TAO, the analysis interpolates the nominal response and five variations on a common deposited-energy grid. The measurement and presentation used for context are listed below. |
 | `inputs/leakage.root` | The author generated 100 million IBD events in Geant4. The file contains FV800 and FV650 maps and the selected weighted moments. The conditional response includes flow bins in the normalization. The simulation settings are recorded in `Metadata/manifest`. The source cross section follows [Tomalak et al.](https://arxiv.org/abs/2512.07956). |
 | `inputs/detector.json`, `matched/model.tsv` | Model settings, including relative energy-scale uncertainties of 0.5% (JUNO) and 0.6% (TAO). The rate scales and pileup prescription are analysis choices. |
-| `experiments/` | GLoBES configurations, binning, efficiencies, reactor isotope spectra, and cross sections. The inline JUNO counts reproduce the digitized observation with a leading empty bin. The IBD cross-section table cites Vogel and Beacom in its header. |
-| `matched/` | The standard-oscillation fit uses four isotope spectra, optional U and Th comparison templates, and a low-energy correction derived from Fig. 6 of the [Daya Bay spectrum paper](https://arxiv.org/abs/1607.05378). The Daya Bay prompt operator is described below. |
+| `experiments/` | GLoBES configurations (`juno/JUNO.glb`, `juno/DayaBay.glb`, `tao/TAO.glb`), binning, and inline JUNO counts reproducing the digitized observation with a leading empty bin. |
+| `flux/`, `xsection/` | Shared reactor isotope spectra (`U235.dat`, `U238.dat`, `Pu239.dat`, `Pu241.dat`) and IBD cross-section table (`IBDNew.dat`, citing Vogel and Beacom in its header), used by both DDScan and the matched standard-oscillation fit. |
+| `matched/` | Optional U and Th comparison templates, model configuration, Daya Bay prompt operator, and a low-energy correction derived from Fig. 6 of the [Daya Bay spectrum paper](https://arxiv.org/abs/1607.05378). |
 
 Both fits use the U235, U238, Pu239 and Pu241 spectra to construct the reactor signal. Both fits read all five default JUNO background shapes from `observation.root`, including the combined reconstructed-energy shape `juno/prefit/geo`. The geoneutrino normalization floats. In the standard-oscillation fit, supplying `--geo data/matched/geo_templates.root` replaces this single shape with the Enomoto U/Th mixture and enables the Th/U ratio pull (coordinate 30, fixed at zero by default).
 
@@ -19,7 +20,7 @@ The JUNO histogram contains 8,294 candidates for 207.2 days. The digitized TAO s
 
 The reactor model groups the cores into effective sources. The near-source fission fractions follow the [JUNO benchmark](https://arxiv.org/abs/2405.18008), and the distant group uses the near-detector average fractions in the [Daya Bay analysis](https://arxiv.org/abs/2501.00746v2). These fractions specify the isotope mixture. The effective powers use CGN operational reports and the [IAEA Power Reactor Information System](https://pris.iaea.org/). The vacuum DD scan uses the IC24 with SK atmospheric-data column of the [NuFIT 6.0 parameter table](https://www.nu-fit.org/sites/default/files/v60.tbl-parameters.pdf). This release predates the JUNO oscillation measurements. The matched solar fit leaves both solar parameters free.
 
-The four isotope tables in each GLoBES experiment directory and the four renamed copies in `matched/flux` match the summation-model tables in GLoBESfit v1.0.3b byte for byte. Both GLoBES IBD cross-section tables also match that release. Cite J. M. Berryman and P. Huber when using these inputs and retain the Vogel–Beacom credit for the cross section. [Versioned GLoBESfit release](https://github.com/JMBerryman/GLoBESfit/releases/tag/v1.0.3b) · [GLoBESfit paper](https://arxiv.org/abs/2005.01756)
+The four isotope tables in `data/flux/` and the IBD cross-section table in `data/xsection/IBDNew.dat` match the summation-model tables in GLoBESfit v1.0.3b byte for byte. Cite J. M. Berryman and P. Huber when using these inputs and retain the Vogel–Beacom credit for the cross section. [Versioned GLoBESfit release](https://github.com/JMBerryman/GLoBESfit/releases/tag/v1.0.3b) · [GLoBESfit paper](https://arxiv.org/abs/2005.01756)
 
 The JUNO stopping-power, Cherenkov and 511-keV secondary-electron inputs come from [GEPRiS](https://github.com/robx97/GEPRiS). The analysis reconstructs the parameter covariance from the dissertation's correlation plot.
 
@@ -42,13 +43,13 @@ The two optional comparison histograms in `matched/geo_templates.root` start fro
 
 ## Daya Bay prompt-spectrum constraint
 
-The two public tables are ancillary files from F. P. An et al. (Daya Bay Collaboration), *Comprehensive Measurement of the Reactor Antineutrino Spectrum and Flux at Daya Bay*, Phys. Rev. Lett. **134**, 201802 (2025). The analysis uses the 25 Total prompt bins, their marginal covariance, and the detector response on a 255-bin true-energy grid from 1.806 to 12 MeV. The release operator uses the four isotope spectra in `data/matched/flux`. [Paper](https://doi.org/10.1103/PhysRevLett.134.201802) · [Version 2 and ancillary files](https://arxiv.org/abs/2501.00746v2) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+The two public tables are ancillary files from F. P. An et al. (Daya Bay Collaboration), *Comprehensive Measurement of the Reactor Antineutrino Spectrum and Flux at Daya Bay*, Phys. Rev. Lett. **134**, 201802 (2025). The analysis uses the 25 Total prompt bins, their marginal covariance, and the detector response on a 255-bin true-energy grid from 1.806 to 12 MeV. The release operator uses the four isotope spectra in `data/flux`. [Paper](https://doi.org/10.1103/PhysRevLett.134.201802) · [Version 2 and ancillary files](https://arxiv.org/abs/2501.00746v2) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 To regenerate the operator in a new file with NumPy:
 
 ```sh
 mkdir -p results
-python3 -B scripts/prepare_dyb_prompt.py data/daya-bay/2025 data/matched/flux results/dyb_prompt_operator.dat
+python3 -B scripts/prepare_dyb_prompt.py data/daya-bay/2025 data/flux results/dyb_prompt_operator.dat
 ```
 
 ## Input formats: 207-day standard oscillation
@@ -77,12 +78,12 @@ The [207.2-day JUNO analysis](https://arxiv.org/abs/2609.37895) and the [TAO com
 
 ## Input formats: conventional vacuum DDScan
 
-Supply the standardized observed spectra/backgrounds, exposure, selection and reactor metadata via `--juno-input` / `--tao-input`; supply nonlinearity (`--juno-nl-input`) and the TAO leakage response (`--tao-leakage-input`) separately. `--detector-config` takes JSON with exactly `juno_energy_scale_relative_uncertainty` and `tao_energy_scale_relative_uncertainty`, each a finite fraction in `[0, 1)`. Check input object names and axes against the loaders in `src/JUNO@2026/JUNE/DDOSC2/JointAnalysisInputs2026.c++` and `src/JUNO_2511/StrandardOSC/TAOChiSquare2026.c++`.
+Supply the standardized observed spectra/backgrounds, exposure, selection and reactor metadata via `--juno-input` / `--tao-input`; supply nonlinearity (`--juno-nl-input`) and the TAO leakage response (`--tao-leakage-input`) separately. `--detector-config` takes JSON with exactly `juno_energy_scale_relative_uncertainty` and `tao_energy_scale_relative_uncertainty`, each a finite fraction in `[0, 1)`. Check input object names and axes against the loaders in `src/ddscan/JointAnalysisInputs2026.c++` and `src/ddscan/TAOChiSquare2026.c++`.
 
 Keep the following GLoBES files under `DDSCAN_DATA_DIR`, with relative paths preserved (`{…}` denotes a list of filenames):
 
-- `experiments/JUNO@2026/JUNE/{JUNO_June.glb,DayaBay_June.glb,binsize.inc,observed_data.inc}`, `flux/Pure_{U235,U238,Pu239,Pu241}_SM.dat`, and `Xsection/IBDNew.dat` in the same experiment directory.
-- `experiments/JUNO_2511/TAO_2026.glb` and `experiments/JUNO_2405/{flux/Pure_{U235,U238,Pu239,Pu241}_SM.dat,Xsection/IBDNew.dat}`.
+- `experiments/juno/{JUNO.glb,DayaBay.glb,binsize.inc,observed_data.inc}` and `experiments/tao/TAO.glb`.
+- `flux/{U235,U238,Pu239,Pu241}.dat` and `xsection/IBDNew.dat`.
 
 DD ROOT schema summary:
 

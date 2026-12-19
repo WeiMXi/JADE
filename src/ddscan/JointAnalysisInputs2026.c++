@@ -1,6 +1,6 @@
 #include "JointAnalysisInputs2026.h++"
 #include "jade_paths.h++"
-#include "nonlinearity/nonlinearity.cxx"
+#include "nonlinearity/nonlinearity.h++"
 
 #include <TFile.h>
 #include <TH1.h>

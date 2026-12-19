@@ -12,7 +12,7 @@ data=${DDSCAN_INPUT_DIR:-$root/data}
 inputs=$data/inputs
 matched=$data/matched
 model=(--data "$inputs/observation.root" --nl "$inputs/nonlinearity.root"
-       --leakage "$inputs/leakage.root" --flux-dir "$matched/flux"
+       --leakage "$inputs/leakage.root" --flux-dir "$data/flux"
        --model-config "$matched/model.tsv"
        --dyb-prompt-file "$matched/dyb_prompt_operator.dat"
        --low "$matched/low_energy_correction.tsv")
@@ -23,6 +23,7 @@ usage() {
     printf '%s\n' \
         'run.sh solar OUT [matched-model options]' \
         'run.sh spectra PREFIX --parameters FILE [matched-model options]' \
+        'run.sh replay --parameters FILE [matched-model options]' \
         'run.sh dd OUT [DATA_DIR JUNO_ROOT TAO_ROOT NL_ROOT LEAKAGE_ROOT DETECTOR_CONFIG]' \
         'run.sh check-dd' \
         'run.sh verify'
@@ -40,17 +41,21 @@ case ${1:-} in
     out=${2:?output prefix required}; shift 2
     exec "$bin/StandardOscSpectrumDump" --output "$out" "${model[@]}" "$@"
     ;;
+  replay)
+    shift 1
+    exec "$bin/StandardOscMatchedReplay" "${model[@]}" "$@"
+    ;;
   verify)
     cd -- "$data"
     release_id=$(while IFS= read -r file; do
         sha256sum -- "$file" || exit 1
     done < FILES | sha256sum)
-    [[ ${release_id:0:32} == "2a8fad6018dfb6a5a7ea44d2f67b085f" ]] || { echo "Release inputs differ" >&2; exit 1; }
+    [[ ${release_id:0:32} == "1213707f5965fdbdcbd0bad91ba0cf82" ]] || { echo "Release inputs differ" >&2; exit 1; }
     echo "Release inputs verified"
     ;;
   check-dd)
     export DDSCAN_DATA_DIR="$data"
-    exec "$bin/JUNE_DDOSC2_JointOscSysPullScan" --check-only --data-mode real --modes 40 \
+    exec "$bin/ddscan" --check-only --data-mode real --modes 40 \
       --juno-input "$inputs/observation.root" --tao-input "$inputs/observation.root" \
       --juno-nl-input "$inputs/nonlinearity.root" --tao-leakage-input "$inputs/leakage.root" \
       --detector-config "$inputs/detector.json"
@@ -70,7 +75,7 @@ case ${1:-} in
     for f in "$juno" "$tao" "$nl" "$leak" "$detector"; do
         [[ -f $f && -r $f ]] || { printf 'Unreadable input: %s\n' "$f" >&2; exit 2; }
     done
-    test -x "$bin/JUNE_DDOSC2_JointOscSysPullScan"
+    test -x "$bin/ddscan"
     mkdir -p -- "$(dirname -- "$out")"
     mkdir -- "$out"
     groups=()
@@ -89,9 +94,9 @@ case ${1:-} in
             --flux-prior model --source-bin-width .04 --flux-prior-scale 1 --flux-tail-sigma .5
             --tao-stat-model pull-stat --juno-input "$juno" --tao-input "$tao" --juno-nl-input "$nl"
             --tao-leakage-input "$leak" --detector-config "$detector")
-    "$launcher" -n "${SM_RANKS:-8}" "$bin/JUNE_DDOSC2_JointOscSysPullScan" \
+    "$launcher" -n "${SM_RANKS:-8}" "$bin/ddscan" \
         "${common[@]}" "${groups[@]}" --prepare-references "$out/sm.json" > "$out/prepare.log" 2>&1
-    exec "$launcher" -n "${MPI_RANKS:-8}" "$bin/JUNE_DDOSC2_JointOscSysPullScan" \
+    exec "$launcher" -n "${MPI_RANKS:-8}" "$bin/ddscan" \
         "${common[@]}" "${groups[@]}" --reference-cache "$out/sm.json" > "$out/scan.log" 2>&1
     ;;
   -h|--help) usage ;;

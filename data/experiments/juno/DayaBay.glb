@@ -11,35 +11,35 @@
 /* ####### Reactor flux ####### */
 
 nuflux(#PureU235)<
-	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_U235_SM.dat"
+	@flux_file="flux/U235.dat"
 	@time      = 207.2 / 365	/* days to years */
     @power     = 16.0	/* GWth */
         @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
 >
 
 nuflux(#PureU238)<
-	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_U238_SM.dat"
+	@flux_file="flux/U238.dat"
 	@time      = 207.2 / 365	/* days to years */
     @power     = 16.0	/* GWth */
         @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
 >
 
 nuflux(#PurePu239)<
-	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu239_SM.dat"
+	@flux_file="flux/Pu239.dat"
 	@time      = 207.2 / 365	/* days to years */
     @power     = 16.0	/* GWth */
         @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
 >
 
 nuflux(#PurePu241)<
-	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+	@flux_file="flux/Pu241.dat"
 	@time      = 207.2 / 365	/* days to years */
     @power     = 16.0	/* GWth */
         @norm      = 3.797482924557379e12 * 0.99375 * (69.9 / 82.2) * 1.07612678522358 * 1.1694142769997673
 
 >
 nuflux(#Background0)<
-	@flux_file="experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+	@flux_file="flux/Pu241.dat"
 	@time = 1958.0		/* days */
 	@power = 17.4 	/* GW thermal */
 	@norm = 0/*Only use for background*/
@@ -51,7 +51,7 @@ $target_mass = 	        20.0  /* tons (fiducial mass) */
 
 /* ####### Energy window ####### */
 
-include "experiments/JUNO@2026/JUNE/binsize.inc"
+include "experiments/juno/binsize.inc"
 
 /* ######## Baseline setting ######## */
 
@@ -75,7 +75,7 @@ energy(#ERES)<
 /* ####### Cross sections ####### */
 
 cross(#Reactor_CC)<
-	@cross_file = "experiments/JUNO@2026/JUNE/Xsection/IBDNew.dat"
+	@cross_file = "xsection/IBDNew.dat"
 >
 
 /* ####### Channel definitions ####### */

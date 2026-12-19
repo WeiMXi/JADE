@@ -1,6 +1,6 @@
 #pragma once
 
-#include "MatchedBuildIdentity.h"
+#include "MatchedBuildIdentity.h++"
 #include <RVersion.h>
 #include <TROOT.h>
 #include <ostream>

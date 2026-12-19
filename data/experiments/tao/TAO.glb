@@ -17,32 +17,32 @@ $filter_state = 0
 $filter_value = 1000000
 
 nuflux(#U235_CC) <
-    @flux_file = "experiments/JUNO_2405/flux/Pure_U235_SM.dat"
+    @flux_file = "flux/U235.dat"
     @time = 0.085759825
     @power = 4.59
     @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
 >
 nuflux(#U238_CC) <
-    @flux_file = "experiments/JUNO_2405/flux/Pure_U238_SM.dat"
+    @flux_file = "flux/U238.dat"
     @time = 0.085759825
     @power = 4.59
     @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
 >
 nuflux(#Pu239_CC) <
-    @flux_file = "experiments/JUNO_2405/flux/Pure_Pu239_SM.dat"
+    @flux_file = "flux/Pu239.dat"
     @time = 0.085759825
     @power = 4.59
     @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
 >
 nuflux(#Pu241_CC) <
-    @flux_file = "experiments/JUNO_2405/flux/Pure_Pu241_SM.dat"
+    @flux_file = "flux/Pu241.dat"
     @time = 0.085759825
     @power = 4.59
     @norm = 3.797482924557379e12 * 0.901960784313725 * 1.395 * 1.00433522453366
 >
 
 cross(#IBD) <
-    @cross_file = "experiments/JUNO_2405/Xsection/IBDNew.dat"
+    @cross_file = "xsection/IBDNew.dat"
 >
 energy(#NoSmear) <
     @type = 1

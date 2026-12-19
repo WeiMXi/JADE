@@ -1,8 +1,5 @@
 #pragma once
 
-#ifdef HAVE_CUDA
-#    include "CUDA/CUDAHermDiag.h++"
-#endif
 #ifdef __cplusplus
 extern "C" {
 #endif

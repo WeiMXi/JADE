@@ -7,28 +7,28 @@ $version="3.0.0"
 /* ####### Reactor isotope fluxes ####### */
 
 nuflux(#Pu239_CC)<
-        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_Pu239_SM.dat"
+        @flux_file = "flux/Pu239.dat"
         @time      = 207.2 / 365
         @power     = 21.0         /* GWth */ 
         @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
 >
 
 nuflux(#Pu241_CC)<
-        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_Pu241_SM.dat"
+        @flux_file = "flux/Pu241.dat"
         @time      = 207.2 / 365
         @power     = 21.0         /* GWth */
         @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
 >
 
 nuflux(#U235_CC)<
-        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_U235_SM.dat"
+        @flux_file = "flux/U235.dat"
         @time      = 207.2 / 365
         @power     = 21.0         /* GWth */
         @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
 >
 
 nuflux(#U238_CC)<
-        @flux_file = "experiments/JUNO@2026/JUNE/flux/Pure_U238_SM.dat"
+        @flux_file = "flux/U238.dat"
         @time      = 207.2 / 365
         @power     = 21.0         /* GWth */
         @norm      = 3.797482924557379e12 * 1.07809523809524 * (69.9 / 82.2) * 1.07612678522358 * 1.1694017540812671
@@ -48,7 +48,7 @@ $target_mass = 20.0  /* ktons (fiducial mass) */
 
 /* ####### Energy window ####### */
 
-include "experiments/JUNO@2026/JUNE/binsize.inc"
+include "experiments/juno/binsize.inc"
 
 
 /* ######## Technical information ######## */
@@ -86,7 +86,7 @@ energy(#ERES4)<
 /* ####### Cross sections ####### */
 
 cross(#Reactor_CC)<
-        @cross_file = "experiments/JUNO@2026/JUNE/Xsection/IBDNew.dat"
+        @cross_file = "xsection/IBDNew.dat"
 >
 
 /* ####### Channel definitions ####### */
@@ -117,10 +117,10 @@ rule(#NU_E_Disappearance)<
         @sys_off_function	=	"chiNoSysSpectrum"
         @sys_off_errors		=	{}
 
-        @sys_on_function	=	"chiJUNO_CNP_WithBkg"
-        @sys_on_errors		=	{0.01*sqrt((0.5^2 + 0.2^2 + 1.2^2 + 0.1^2 + 0.6^2 + 0.3^2 + 0.2^2 + 1.6^2 + 1^2)), 0.49/1.23, 0.09/0.88, 0.10/0.18, 0.070/0.239, 1.44/4.28, 0.005}
+        @sys_on_function	=	"chiNoSysSpectrum"
+        @sys_on_errors		=	{}
 
         @data_flag = 1
-        include "experiments/JUNO@2026/JUNE/observed_data.inc"
+        include "experiments/juno/observed_data.inc"
 >
 

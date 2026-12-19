@@ -1,11 +1,8 @@
 #include "GLoBESUtils.h++"
 #include "JUNOGLoBESSetup.h++"
-#include "JUNOBackground.h++"
-#include "JUNOChiSquare.h++"
 #include "JUNOEnergyShift.h++"
 #include "JUNODetectorPhysics.h++"
-#include "JUNOJuneSetup.h++"
-#include "JUNOSmearMatrix.h++"
+#include "JUNOExperimentSetup.h++"
 #include "LEDProbabilityOptions.h++"
 #include "TAOChiSquare2026.h++"
 #include "JointAnalysisInputs2026.h++"
@@ -168,7 +165,7 @@ struct Options {
     double unsupported_input_loss_threshold{1.0e-3};
     double tail_idle_seconds{jade::mpi::TaskExecutor<kResultLen>::kDefaultTailIdleSeconds};
     bool telemetry_check{false};
-    std::string output_prefix{"JUNE_DDOSC2_JointOscSysPullScan"};
+    std::string output_prefix{"ddscan"};
     bool help{false};
 };
 
@@ -771,7 +768,7 @@ void refresh_rates() {
 
 void append_tao_experiment(State& state) {
     state.tao_experiment = glb_num_of_exps;
-    const auto path = jade::paths::experiment_file("JUNO_2511", "TAO_2026.glb").string();
+    const auto path = jade::paths::experiment_file("tao", "TAO.glb").string();
     glbInitExperiment(path.c_str(), &glb_experiment_list[0], &glb_num_of_exps);
     if (glb_num_of_exps != state.tao_experiment + 1) throw std::runtime_error("failed to append TAO experiment");
 }
@@ -1423,9 +1420,8 @@ void initialize_asimov_observations(State& state) {
 }
 
 void initialize_process() {
-    char name[] = "JUNE_DDOSC2_JointOscSysPullScan";
+    char name[] = "ddscan";
     glbInit(name);
-    glbDefineChiFunction(&chiJUNO_CNP_WithBkg, 7, "chiJUNO_CNP_WithBkg", nullptr);
 }
 
 void initialize_local(const Options& options, State& state) {
@@ -2476,7 +2472,7 @@ static int run_scan(int argc, char** argv) {
             // Finite real-MPI transport test, run before any fitting:
             // newline events must arrive before a rank exits even when ranks
             // emit concurrently and master has not yet collected results.
-            char init_name[] = "JUNE_DDOSC2_JointOscSysPullScan";
+            char init_name[] = "ddscan";
             glbInit(init_name); // guards destruct cleanly below
             state.task = executor.rank() + 1;
             for (int seed = 0; seed < 3; ++seed) {

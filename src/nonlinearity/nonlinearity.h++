@@ -1,5 +1,5 @@
-#ifndef JADE_STANDALONE_NONLINEARITY_CXX
-#define JADE_STANDALONE_NONLINEARITY_CXX
+#ifndef JADE_STANDALONE_NONLINEARITY_HPP
+#define JADE_STANDALONE_NONLINEARITY_HPP
 
 // Include directly from C++17 code. ROOT supplies file I/O only; all evaluations
 // use owned C++ vectors, with no open files, ROOT objects, or mutable global cache.
@@ -400,4 +400,4 @@ private:
 
 } // namespace jade_nl
 
-#endif // JADE_STANDALONE_NONLINEARITY_CXX
+#endif // JADE_STANDALONE_NONLINEARITY_HPP

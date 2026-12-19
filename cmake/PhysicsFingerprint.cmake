@@ -3,7 +3,7 @@ file(GLOB_RECURSE physics_files RELATIVE "${SOURCE}" "${SOURCE}/src/*" "${SOURCE
 list(SORT physics_files)
 set(material "ddscan-smcache-physics-v1\n${DEPENDENCIES}\n")
 foreach(name IN LISTS physics_files)
-    if(name MATCHES "^src/StandardOscFit/" OR IS_DIRECTORY "${SOURCE}/${name}")
+    if(name MATCHES "^src/standard_osc/" OR IS_DIRECTORY "${SOURCE}/${name}")
         continue()
     endif()
     file(SHA256 "${SOURCE}/${name}" digest)
