@@ -53,7 +53,7 @@ case ${1:-} in
     [[ ${release_id:0:32} == "808bef692b0204eaf218455ea70816c9" ]] || { echo "Release inputs differ" >&2; exit 1; }
     if [[ -f ./inputs/leakage.root ]]; then
         leakage_sha=$(sha256sum -- ./inputs/leakage.root)
-        [[ ${leakage_sha%% *} == "29982c4d88e838e541247992013ecf974bac5d578bb416d60290afb27ad62afe" ]] || { echo "External inputs/leakage.root differs" >&2; exit 1; }
+        [[ ${leakage_sha%% *} == "330a9311845af867e5c84e6933c2a6c0436fe5613a82d80cb08f681d916389d0" ]] || { echo "External inputs/leakage.root differs" >&2; exit 1; }
         echo "Release inputs verified (including inputs/leakage.root)"
     else
         echo "Bundled release inputs verified (inputs/leakage.root not present; download separately before running fits)"
