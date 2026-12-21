@@ -29,7 +29,7 @@ option(DDSCAN_ENABLE_SANITIZERS "Enable address and undefined behavior sanitizer
 option(DDSCAN_BUILD_STANDARDOSC "Build the independent native standard-oscillation scanner" ON)
 option(DDSCAN_FETCH_LEAKAGE "Download data/inputs/leakage.root during build if missing" ON)
 set(DDSCAN_LEAKAGE_URL
-    "https://github.com/WeiMXi/TAOEnergyLeakage/releases/download/v1.0.0/leakage.root"
+    "https://github.com/WeiMXi/TAOEnergyLeakage/releases/download/v1.0.0/TAO_223.15K_FV800_FV650_100M.root"
     CACHE STRING "Download URL for data/inputs/leakage.root")
 set(DDSCAN_LEAKAGE_SHA256
     "29982c4d88e838e541247992013ecf974bac5d578bb416d60290afb27ad62afe"
